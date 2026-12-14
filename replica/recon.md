@@ -124,7 +124,7 @@ Balances are derived (sum of net shares), never stored as truth. Simplified debt
 
 ## Feature matrix
 
-See `features.csv`. Must: 17, should: 9, could: 7, skip: 4.
+See `features.csv`. Must: 17, should: 9, could: 8, skip: 4.
 
 ## Out of scope (cannot or should not be cloned)
 
