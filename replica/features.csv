@@ -1,0 +1,39 @@
+feature,area,priority,original,clone,notes
+Sign up / log in with email,auth,must,yes,no,
+Sign in with Google,auth,should,yes,no,
+Dashboard with total owed / owing and per-person balances,balances,must,yes,no,S03
+Create group with name type and members,groups,must,yes,no,S06
+Invite members by email (placeholder users),groups,must,yes,no,F04
+Group detail with expense list grouped by month,groups,must,yes,no,S05
+Leave / delete group (blocked if balance not zero),groups,should,yes,no,S07
+Add expense with description amount date,expenses,must,yes,no,S10
+Choose who paid (single payer),expenses,must,yes,no,
+Multiple payers,expenses,should,yes,no,S12
+Split equally among selected people,expenses,must,yes,no,S11
+Split by exact amounts,expenses,must,yes,no,
+Split by percentages,expenses,must,yes,no,
+Split by shares,expenses,should,yes,no,
+Split by adjustment,expenses,could,yes,no,
+Rounding: remainder cents assigned deterministically,expenses,must,yes,no,
+Edit and delete expense,expenses,must,yes,no,
+Restore deleted expense,expenses,should,yes,no,
+Expense detail with breakdown,expenses,must,yes,no,S13
+Comments on expenses,expenses,could,yes,no,
+Expense categories,expenses,should,yes,no,
+Non-group expense with a friend,friends,must,yes,no,F05
+Friends list with balances,friends,must,yes,no,S08
+Record a settle-up payment,settle,must,yes,no,S14
+Simplify debts per group (min transactions),balances,must,yes,no,
+Activity feed,activity,should,yes,no,S15
+Multiple currencies per expense,currency,should,yes,no,no conversion
+Default currency setting,settings,should,yes,no,
+Email notifications,notifications,could,yes,no,
+Currency conversion,currency,could,yes,no,Pro feature in original
+Receipt photo attach,expenses,could,yes,no,
+Receipt scanning / itemization,expenses,could,yes,no,Pro; OCR
+Charts and spending totals,insights,could,yes,no,Pro
+Export to CSV,data,could,yes,no,
+Original branding and copy,brand,skip,yes,no,never cloned
+Existing user network/data,network,skip,yes,no,owned by original
+One-tap payment partner integrations,settle,skip,yes,no,partner deals
+Built-in money movement / card,settle,skip,yes,no,regulated
