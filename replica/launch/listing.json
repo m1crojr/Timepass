@@ -1,0 +1,16 @@
+{
+  "avoid": ["Splitwise", "Split wise", "Splitwise Pro", "Splitwise Pay"],
+  "app_store": {
+    "name": "Allsquare: Shared Expenses",
+    "subtitle": "Split bills, no limits",
+    "promotional_text": "Add as many expenses as you like, any time, free. No ads, no countdowns, no bank account needed. Settle up with the payment app you already use.",
+    "description": "Allsquare keeps track of shared costs so nobody has to do the maths.\n\nMade for trips, flats, couples and dinner clubs. Add what you paid, choose who it was for, and see who owes who, to the cent.\n\nFree, with no catches:\n- Add as many expenses as you like, as often as you like. No daily cap, no waiting.\n- No ads.\n- No bank account, card or ID checks. Allsquare only keeps the tally.\n\nSplit it any way:\n- Evenly, by exact amounts, by percentage, by shares, or with adjustments\n- More than one person can pay for the same thing\n- Different currencies in the same group\n\nSettle up simply:\n- We work out the fewest payments to get everyone even\n- Pay with PayPal, Venmo, Cash App, Revolut or Monzo, using each person's own link\n- Record cash or bank transfers in two taps\n\nYour data is yours:\n- Download every expense as a spreadsheet file, any time\n- Delete your account in Settings; your friends' balances stay correct\n\nInvite people by email. They can join later; anything you add for them is waiting.",
+    "keywords": "roommates,trip,share,costs,owe,iou,group,travel,rent,dinner,friends,settle,budget,tab,payback",
+    "whats_new": "First release. Unlimited expenses, five ways to split, and pay links for settling up."
+  },
+  "google_play": {
+    "title": "Allsquare: Shared Expenses",
+    "short_description": "Track shared costs with friends. Unlimited expenses, no ads, no bank needed.",
+    "full_description": "Allsquare keeps track of shared costs so nobody has to do the maths.\n\nMade for trips, flats, couples and dinner clubs. Add what you paid, choose who it was for, and see who owes who, to the cent.\n\nFree, with no catches:\n- Add as many expenses as you like, as often as you like. No daily cap, no waiting.\n- No ads.\n- No bank account, card or ID checks. Allsquare only keeps the tally.\n\nSplit it any way: evenly, by exact amounts, by percentage, by shares, or with adjustments. More than one person can pay. Different currencies in one group.\n\nSettle up with the fewest payments, using each person's own PayPal, Venmo, Cash App, Revolut or Monzo link, or record cash.\n\nDownload every expense as a spreadsheet file any time. Delete your account whenever you like."
+  }
+}

@@ -242,7 +242,7 @@ test.describe("Security: second user", () => {
 
 test.describe("Other screens pass accessibility", () => {
   test("A11Y-1 landing, activity, friends, account, settings", async ({ page }) => {
-    await page.goto("/"); await axe(page);
+    for (const p of ["/", "/privacy", "/terms"]) { await page.goto(p); await axe(page); }
     await signIn(page, uniq("a11y"));
     const url = await createGroup(page, "A", [uniq("x")]);
     await addExpense(page, url, "Thing", "10");
