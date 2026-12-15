@@ -2,10 +2,10 @@
 
 | ID | sev | title | status | fixed in |
 | --- | --- | --- | --- | --- |
-| B1 | S1 | "12.345" saved as $12,345.00 | fixed | test commit |
-| B2 | S3 | Month dividers break list semantics for screen readers | fixed | test commit |
-| B3 | S4 | Loading skeleton's label not exposed to assistive tech | fixed | test commit |
-| B4 | S2 | Default expense/payment date is tomorrow in the evening west of UTC | fixed | test commit |
+| B1 | S1 | "12.345" saved as $12,345.00 | fixed | 977e842 |
+| B2 | S3 | Month dividers break list semantics for screen readers | fixed | 977e842 |
+| B3 | S4 | Loading skeleton's label not exposed to assistive tech | fixed | 977e842 |
+| B4 | S2 | Default expense/payment date is tomorrow in the evening west of UTC | fixed | 977e842 |
 
 Open: S1 0, S2 0, S3 0, S4 0.
 
