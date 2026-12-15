@@ -1,5 +1,6 @@
+-- Source of truth: web/db/migrations/. This file mirrors 001_init.sql.
 -- Expense-splitting app schema. Postgres 15+. Money in integer cents.
-create extension if not exists pgcrypto;
+-- gen_random_uuid() is built in from Postgres 13.
 
 create table users (
   id uuid primary key default gen_random_uuid(),
@@ -110,9 +111,11 @@ create table activities (
     'expense_restored','payment_added','group_created','member_added','member_left','comment_added')),
   subject_id uuid,
   data jsonb not null default '{}',
+  involves uuid[] not null default '{}',
   created_at timestamptz not null default now()
 );
 create index on activities (group_id, created_at desc);
+create index on activities using gin (involves);
 create index on activities (actor_id, created_at desc);
 
 create table invites (
@@ -127,3 +130,32 @@ create table invites (
 );
 create index on invites (lower(email));
 create index on invites (group_id);
+
+-- ---------- auth ----------
+create table login_tokens (
+  token_hash text primary key,              -- sha256 of the emailed token; the token itself is never stored
+  email text not null,
+  name text,
+  next_path text,
+  expires_at timestamptz not null,
+  used_at timestamptz,
+  created_at timestamptz not null default now()
+);
+create index on login_tokens (lower(email), created_at desc);
+
+create table sessions (
+  id_hash text primary key,                 -- sha256 of the cookie value
+  user_id uuid not null references users(id) on delete cascade,
+  expires_at timestamptz not null,
+  created_at timestamptz not null default now()
+);
+create index on sessions (user_id);
+
+create table rate_limits (
+  key text not null,
+  window_start timestamptz not null,
+  count int not null default 0,
+  primary key (key, window_start)
+);
+
+create table schema_migrations (name text primary key, applied_at timestamptz not null default now());

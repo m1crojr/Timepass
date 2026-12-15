@@ -1,13 +1,14 @@
-import { getGroup, getInvite, getUser } from "@/lib/data";
+import { getGroupName, getInvite, getUser } from "@/lib/data";
 import { ButtonLink } from "@/components/ui";
 import { currentUserId } from "@/lib/server/session";
 
 export default async function Invite({ params }: { params: Promise<{ token: string }> }) {
   const { token } = await params;
-  const inv = getInvite(token);
+  const inv = await getInvite(token);
   const expired = inv && new Date(inv.expiresAt) < new Date();
-  const inviter = inv ? getUser(inv.invitedBy) : null;
-  const group = inv?.groupId && inviter ? (() => { try { return getGroup(inviter.id, inv.groupId!); } catch { return null; } })() : null;
+  const inviter = inv ? await getUser(inv.invitedBy) : null;
+  const groupName = inv?.groupId ? await getGroupName(inv.groupId) : null;
+  const group = inv?.groupId && groupName ? { id: inv.groupId, name: groupName } : null;
   const signedIn = !!(await currentUserId());
   return (
     <main className="mx-auto flex max-w-sm flex-col gap-4 px-6 py-16">

@@ -8,13 +8,13 @@ import { formatCents } from "@/lib/money";
 
 export default async function Friend({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const me = await requireUser();
-  const friend = listFriends(me.id).find((f) => f.id === id);
+  const friend = (await listFriends(me.id)).find((f) => f.id === id);
   if (!friend) notFound();
-  const bal = getFriendBalance(me.id, id);
-  const breakdown = getFriendBreakdown(me.id, id);
-  const groups = Object.fromEntries(listGroups(me.id).map((g) => [g.id, g.name]));
-  const expenses = listFriendExpenses(me.id, id);
-  const users = getUsers(Array.from(new Set(expenses.flatMap((e) => e.shares.map((s) => s.userId)).concat([me.id, id]))));
+  const bal = await getFriendBalance(me.id, id);
+  const breakdown = await getFriendBreakdown(me.id, id);
+  const groups = Object.fromEntries((await listGroups(me.id)).map((g) => [g.id, g.name]));
+  const expenses = await listFriendExpenses(me.id, id);
+  const users = await getUsers(Array.from(new Set(expenses.flatMap((e) => e.shares.map((s) => s.userId)).concat([me.id, id]))));
   const owes = Object.entries(bal).find(([, v]) => v !== 0);
   let last = "";
   return (

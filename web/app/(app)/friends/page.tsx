@@ -8,7 +8,7 @@ import { addFriendAction } from "@/lib/server/actions";
 export const metadata = { title: "Friends" };
 export default async function Friends() {
   const me = await requireUser();
-  const friends = listFriends(me.id); const dash = getDashboard(me.id);
+  const friends = await listFriends(me.id); const dash = await getDashboard(me.id);
   return (
     <>
       <PageHeader title="Friends" />

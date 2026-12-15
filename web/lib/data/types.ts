@@ -14,10 +14,8 @@ export type ActivityType = "expense_added" | "expense_updated" | "expense_delete
 export type Activity = { id: string; actorId: string; groupId: string | null; type: ActivityType; subjectId: string | null; data: Record<string, unknown>; involves: string[]; createdAt: string };
 export type Invite = { id: string; token: string; email: string; groupId: string | null; invitedBy: string; acceptedAt: string | null; expiresAt: string };
 
-export type DB = { users: User[]; groups: Group[]; expenses: Expense[]; comments: Comment[]; activities: Activity[]; invites: Invite[]; friendships: [string, string][] };
-
 export const CATEGORIES = ["general", "food", "groceries", "rent", "utilities", "transport", "travel", "entertainment", "shopping", "other"] as const;
 
 export class AppError extends Error {
-  constructor(public code: "not_found" | "forbidden" | "invalid" | "conflict", message: string) { super(message); }
+  constructor(public code: "not_found" | "forbidden" | "invalid" | "conflict" | "rate_limited", message: string) { super(message); }
 }

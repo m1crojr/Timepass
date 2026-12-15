@@ -11,15 +11,15 @@ export default async function Settle({ searchParams }: { searchParams: Promise<R
   const q = await searchParams; const me = await requireUser();
   let people: string[]; let groupId = ""; let suggestions: { from: string; to: string; amountCents: number; currency: string }[] = [];
   if (q.group) {
-    const g = getGroup(me.id, q.group); groupId = g.id; people = g.memberIds;
-    suggestions = getGroupBalances(me.id, g.id).transfers.filter((t) => t.from === me.id || t.to === me.id);
+    const g = await getGroup(me.id, q.group); groupId = g.id; people = g.memberIds;
+    suggestions = (await getGroupBalances(me.id, g.id)).transfers.filter((t) => t.from === me.id || t.to === me.id);
   } else {
-    people = [me.id, ...listFriends(me.id).map((f) => f.id)];
-    const dash = getDashboard(me.id);
+    people = [me.id, ...(await listFriends(me.id)).map((f) => f.id)];
+    const dash = await getDashboard(me.id);
     suggestions = Object.entries(dash).flatMap(([uid, cur]) => Object.entries(cur).filter(([, v]) => v).map(([c, v]) => (v > 0 ? { from: uid, to: me.id, amountCents: v, currency: c } : { from: me.id, to: uid, amountCents: -v, currency: c })));
     if (q.friend) suggestions = suggestions.filter((s) => s.from === q.friend || s.to === q.friend);
   }
-  const users = getUsers(Array.from(new Set([...people, ...suggestions.flatMap((s) => [s.from, s.to])])));
+  const users = await getUsers(Array.from(new Set([...people, ...suggestions.flatMap((s) => [s.from, s.to])])));
   const n = (uid: string) => (uid === me.id ? "You" : users[uid]?.name ?? "?");
   const from = q.from ?? suggestions[0]?.from ?? me.id;
   const to = q.to ?? suggestions[0]?.to ?? people.find((p) => p !== me.id) ?? "";

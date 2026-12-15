@@ -1,11 +1,11 @@
 feature,area,priority,original,clone,notes
-Sign up / log in with email,auth,must,yes,partial,"dev sign-in by email, no magic link yet (replica-backend)"
-Sign in with Google,auth,should,yes,no,replica-backend
+Sign up / log in with email,auth,must,yes,yes,magic link; needs RESEND_API_KEY in prod
+Sign in with Google,auth,should,yes,partial,built; needs your Google OAuth client to test
 Dashboard with total owed / owing and per-person balances,balances,must,yes,yes,S03
 Create group with name type and members,groups,must,yes,yes,S06
-Invite members by email (placeholder users),groups,must,yes,partial,placeholders + invite links work; no email sent yet
+Invite members by email (placeholder users),groups,must,yes,yes,invite email via Resend
 Group detail with expense list grouped by month,groups,must,yes,yes,S05
-Leave / delete group (blocked if balance not zero),groups,should,yes,partial,works; delete has no confirm dialog yet
+Leave / delete group (blocked if balance not zero),groups,should,yes,yes,delete needs typed confirmation
 Add expense with description amount date,expenses,must,yes,yes,S10
 Choose who paid (single payer),expenses,must,yes,yes,
 Multiple payers,expenses,should,yes,yes,S12
@@ -27,7 +27,7 @@ Simplify debts per group (min transactions),balances,must,yes,yes,
 Activity feed,activity,should,yes,yes,S15
 Multiple currencies per expense,currency,should,yes,yes,"balances per currency, no conversion"
 Default currency setting,settings,should,yes,yes,
-Email notifications,notifications,could,yes,no,
+Email notifications,notifications,could,yes,partial,invites only; no activity digests
 Currency conversion,currency,could,yes,no,Pro feature in original
 Receipt photo attach,expenses,could,yes,no,
 Receipt scanning / itemization,expenses,could,yes,no,Pro; OCR

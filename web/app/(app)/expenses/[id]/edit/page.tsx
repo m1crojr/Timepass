@@ -7,11 +7,12 @@ import { PageHeader } from "@/components/ui";
 
 export default async function EditExpense({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const me = await requireUser();
-  let e; try { e = getExpense(me.id, id); } catch (x) { if (x instanceof AppError) notFound(); throw x; }
+  let e; try { e = await getExpense(me.id, id); } catch (x) { if (x instanceof AppError) notFound(); throw x; }
   if (e.isPayment) notFound();
-  const ctx = e.groupId ? (() => { const g = getGroup(me.id, e.groupId!); return { id: g.id, label: g.name, memberIds: g.memberIds }; })()
-    : (() => { const other = e.shares.find((s) => s.userId !== me.id)?.userId ?? me.id; return { id: `f:${other}`, label: "Outside groups", memberIds: e.shares.map((s) => s.userId) }; })();
-  const users = getUsers(Array.from(new Set([...ctx.memberIds, ...e.shares.map((s) => s.userId)])));
+  const g = e.groupId ? await getGroup(me.id, e.groupId) : null;
+  const ctx = g ? { id: g.id, label: g.name, memberIds: g.memberIds }
+    : { id: `f:${e.shares.find((s) => s.userId !== me.id)?.userId ?? me.id}`, label: "Outside groups", memberIds: e.shares.map((s) => s.userId) };
+  const users = await getUsers(Array.from(new Set([...ctx.memberIds, ...e.shares.map((s) => s.userId)])));
   ctx.memberIds = Array.from(new Set([...ctx.memberIds, ...e.shares.map((s) => s.userId)]));
   return (
     <div className="max-w-xl">

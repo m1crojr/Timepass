@@ -90,7 +90,7 @@ export function ExpenseForm({ me, contexts, users, initialContext, expense, back
     if (!payOk) return setError("What people paid has to add up to the total.");
     if (split && !split.ok) return setError(split.error);
     const payload: ExpensePayload = {
-      id: expense?.id, expectedUpdatedAt: expense?.updatedAt, groupId: ctx.id.startsWith("g_") ? ctx.id : null,
+      id: expense?.id, expectedUpdatedAt: expense?.updatedAt, groupId: ctx.id.startsWith("f:") ? null : ctx.id,
       description, amount, currency, date, category, notes,
       payers: multiPay ? payerAmounts : { [payer]: amount }, split: splitInput, back: back ?? "",
     };

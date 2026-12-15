@@ -7,9 +7,9 @@ import { formatCents } from "@/lib/money";
 export const metadata = { title: "Dashboard" };
 export default async function Dashboard() {
   const me = await requireUser();
-  const dash = getDashboard(me.id);
+  const dash = await getDashboard(me.id);
   const people = Object.entries(dash).filter(([, c]) => Object.values(c).some((v) => v !== 0));
-  const users = getUsers(people.map(([id]) => id));
+  const users = await getUsers(people.map(([id]) => id));
   const totals: Record<string, { owe: number; owed: number }> = {};
   for (const [, cur] of people) for (const [c, v] of Object.entries(cur)) { const t = (totals[c] ??= { owe: 0, owed: 0 }); v > 0 ? (t.owed += v) : (t.owe -= v); }
   const owedToMe = people.filter(([, c]) => Object.values(c).some((v) => v > 0));

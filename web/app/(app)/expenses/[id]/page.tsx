@@ -12,10 +12,10 @@ import { addCommentAction, deleteExpenseAction } from "@/lib/server/actions";
 const MODE_LABEL = { equal: "split equally", exact: "split by exact amounts", percent: "split by percentage", shares: "split by shares", adjust: "split with adjustments" };
 export default async function ExpenseDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const me = await requireUser();
-  let e; try { e = getExpense(me.id, id); } catch (x) { if (x instanceof AppError) notFound(); throw x; }
-  const comments = listComments(me.id, id);
-  const users = getUsers(Array.from(new Set([...e.shares.map((s) => s.userId), ...comments.map((c) => c.userId), e.createdBy])));
-  const group = e.groupId ? getGroup(me.id, e.groupId) : null;
+  let e; try { e = await getExpense(me.id, id); } catch (x) { if (x instanceof AppError) notFound(); throw x; }
+  const comments = await listComments(me.id, id);
+  const users = await getUsers(Array.from(new Set([...e.shares.map((s) => s.userId), ...comments.map((c) => c.userId), e.createdBy])));
+  const group = e.groupId ? await getGroup(me.id, e.groupId) : null;
   const n = (uid: string) => (uid === me.id ? "You" : users[uid]?.name ?? "Someone");
   const d = new Date(e.date + "T00:00:00Z").toLocaleDateString("en-US", { dateStyle: "long", timeZone: "UTC" });
 

@@ -7,9 +7,9 @@ import { ExpenseRow } from "@/components/expense-row";
 
 export default async function Deleted({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const me = await requireUser();
-  let g; try { g = getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
-  const items = listGroupExpenses(me.id, id, { includeDeleted: true }).filter((e) => e.deletedAt);
-  const users = getUsers(g.memberIds.concat(items.flatMap((e) => e.shares.map((s) => s.userId))));
+  let g; try { g = await getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
+  const items = (await listGroupExpenses(me.id, id, { includeDeleted: true })).filter((e) => e.deletedAt);
+  const users = await getUsers(g.memberIds.concat(items.flatMap((e) => e.shares.map((s) => s.userId))));
   return (
     <>
       <PageHeader title="Deleted expenses" subtitle={g.name} />

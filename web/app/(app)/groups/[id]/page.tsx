@@ -12,10 +12,10 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const me = await requireUser();
   let group;
-  try { group = getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
-  const expenses = listGroupExpenses(me.id, id);
-  const { net, transfers } = getGroupBalances(me.id, id);
-  const users = getUsers(Array.from(new Set([...group.memberIds, ...expenses.flatMap((e) => e.shares.map((s) => s.userId))])));
+  try { group = await getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
+  const expenses = await listGroupExpenses(me.id, id);
+  const { net, transfers } = await getGroupBalances(me.id, id);
+  const users = await getUsers(Array.from(new Set([...group.memberIds, ...expenses.flatMap((e) => e.shares.map((s) => s.userId))])));
   const n = (uid: string) => (uid === me.id ? "You" : users[uid]?.name.split(" ")[0]);
 
   let lastMonth = "";

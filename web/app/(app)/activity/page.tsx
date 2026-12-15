@@ -9,9 +9,9 @@ import type { Activity } from "@/lib/data/types";
 export const metadata = { title: "Activity" };
 export default async function ActivityPage() {
   const me = await requireUser();
-  const items = listActivity(me.id);
-  const users = getUsers(Array.from(new Set(items.flatMap((a) => [a.actorId, ...(a.subjectId?.startsWith("u_") ? [a.subjectId] : []), ...["from", "to"].map((k) => a.data[k] as string).filter(Boolean)]))));
-  const groups = Object.fromEntries(listGroups(me.id).map((g) => [g.id, g.name]));
+  const items = await listActivity(me.id);
+  const users = await getUsers(Array.from(new Set(items.flatMap((a) => [a.actorId, ...(a.type === "member_added" || a.type === "member_left" ? [a.subjectId!] : []), ...["from", "to"].map((k) => a.data[k] as string).filter(Boolean)]))));
+  const groups = Object.fromEntries((await listGroups(me.id)).map((g) => [g.id, g.name]));
   const n = (uid?: string) => (!uid ? "someone" : uid === me.id ? "you" : users[uid]?.name.split(" ")[0] ?? "someone");
   const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
   const text = (a: Activity) => {
@@ -29,7 +29,7 @@ export default async function ActivityPage() {
       case "comment_added": return `${cap(n(a.actorId))} commented on “${d.description}”`;
     }
   };
-  const href = (a: Activity) => (a.subjectId?.startsWith("e_") || a.type.startsWith("expense") || a.type === "payment_added" || a.type === "comment_added" ? `/expenses/${a.subjectId}` : a.groupId ? `/groups/${a.groupId}` : "#");
+  const href = (a: Activity) => (a.type.startsWith("expense") || a.type === "payment_added" || a.type === "comment_added" ? `/expenses/${a.subjectId}` : a.groupId ? `/groups/${a.groupId}` : "#");
   return (
     <>
       <PageHeader title="Activity" />

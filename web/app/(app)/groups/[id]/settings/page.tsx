@@ -9,9 +9,9 @@ import { addMemberAction, deleteGroupAction, removeMemberAction, updateGroupActi
 export const metadata = { title: "Group settings" };
 export default async function GroupSettings({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params; const me = await requireUser();
-  let g; try { g = getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
-  const users = getUsers(g.memberIds);
-  const net = getGroupBalances(me.id, id).net;
+  let g; try { g = await getGroup(me.id, id); } catch (e) { if (e instanceof AppError) notFound(); throw e; }
+  const users = await getUsers(g.memberIds);
+  const net = (await getGroupBalances(me.id, id)).net;
   const hasBalance = (uid: string) => Object.values(net).some((m) => (m[uid] ?? 0) !== 0);
   return (
     <div className="flex max-w-lg flex-col gap-8">
@@ -53,7 +53,9 @@ export default async function GroupSettings({ params }: { params: Promise<{ id: 
       <section aria-labelledby="danger" className="flex flex-col gap-2 rounded-lg border border-danger p-4">
         <h2 id="danger" className="text-lg text-danger">Delete group</h2>
         <p className="text-sm text-text-muted">Removes the group and its expenses for everyone.</p>
-        <ActionForm action={deleteGroupAction}><input type="hidden" name="groupId" value={id} /><Submit variant="danger">Delete this group</Submit></ActionForm>
+        <ActionForm action={deleteGroupAction} className="flex flex-col gap-2"><input type="hidden" name="groupId" value={id} />
+          <Field label='Type "delete" to confirm' htmlFor="confirm-del"><input id="confirm-del" name="confirm" autoComplete="off" className={inputClass} /></Field>
+          <Submit variant="danger">Delete this group</Submit></ActionForm>
       </section>
     </div>
   );
