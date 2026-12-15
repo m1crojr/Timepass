@@ -31,6 +31,9 @@ async function createDb(): Promise<Db> {
       },
     };
   }
+  if (process.env.VERCEL || process.env.REQUIRE_DATABASE_URL === "1") {
+    throw new Error("DATABASE_URL is not set. Production must use a real Postgres database, never the local one.");
+  }
   const { PGlite } = await import("@electric-sql/pglite");
   const dir = url === "memory://" || process.env.NODE_ENV === "test" ? undefined : path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.PGLITE_DIR ?? ".data/pglite");
   if (dir) fs.mkdirSync(dir, { recursive: true });
@@ -55,7 +58,16 @@ export async function db(): Promise<Db> {
   return g.__db;
 }
 /** Tests: fresh in-memory database. */
-export async function resetDb(): Promise<Db> { g.__db = undefined; return db(); }
+export async function resetDb(): Promise<Db> {
+  if (process.env.NODE_ENV !== "test") throw new Error("resetDb is for tests only");
+  g.__db = undefined;
+  if (/^postgres/.test(process.env.DATABASE_URL ?? "")) {
+    const raw = await createDb();
+    await raw.query("drop schema public cascade"); await raw.query("create schema public");
+    g.__db = migrate(raw).then(() => raw);
+  }
+  return db();
+}
 
 const MIGRATIONS = path.resolve(/*turbopackIgnore: true*/ process.cwd(), "db/migrations");
 export async function migrate(d: Db) {

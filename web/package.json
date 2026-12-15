@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "db:migrate": "tsx db/migrate.ts",
     "db:seed": "tsx db/seed.ts",
-    "e2e": "playwright test --trace off"
+    "e2e": "playwright test --trace off",
+    "vercel-build": "tsx db/migrate.ts && next build"
   },
   "dependencies": {
     "@electric-sql/pglite": "^0.6.3",
@@ -36,5 +37,8 @@
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=20"
   }
 }
