@@ -19,7 +19,7 @@ export default async function Dashboard() {
     <>
       <PageHeader title="Dashboard" actions={<><ButtonLink href="/expenses/new"><Plus aria-hidden className="h-4 w-4" />Add expense</ButtonLink><ButtonLink href="/settle" variant="secondary">Settle up</ButtonLink></>} />
       {people.length === 0 ? (
-        <EmptyState icon={<PartyPopper className="h-10 w-10" />} title="You're all square" body="Nobody owes anybody. Add an expense when someone pays for something shared." action={<ButtonLink href="/expenses/new">Add an expense</ButtonLink>} />
+        <EmptyState icon={<PartyPopper className="h-10 w-10" />} title="You're all square" body="Nobody owes anybody. When someone pays for something you share, add it here." action={<ButtonLink href="/expenses/new">Add an expense</ButtonLink>} />
       ) : (
         <>
           <section aria-label="Totals" className="mb-6 grid gap-3 sm:grid-cols-3">

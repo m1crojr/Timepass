@@ -8,7 +8,7 @@ export async function GET(req: NextRequest) {
 <body style="font-family:system-ui,sans-serif;max-width:360px;margin:64px auto;padding:0 24px">
 <h1 style="font-size:22px">Finish signing in</h1>
 <form method="post"><input type="hidden" name="token" value="${token.replace(/[^A-Za-z0-9_-]/g, "")}">
-<button style="height:48px;padding:0 20px;border-radius:10px;border:0;background:#3a4a5e;color:#fff;font-weight:600;font-size:16px">Sign in</button></form></body></html>`;
+<button style="height:48px;padding:0 20px;border-radius:10px;border:0;background:#4338ca;color:#fff;font-weight:600;font-size:16px">Sign in</button></form></body></html>`;
   return new NextResponse(html, { headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store", "referrer-policy": "no-referrer" } });
 }
 export async function POST(req: NextRequest) {

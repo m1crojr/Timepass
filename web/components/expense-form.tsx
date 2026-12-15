@@ -109,7 +109,7 @@ export function ExpenseForm({ me, contexts, users, initialContext, expense, back
         </select>
       </Field>
       <Field label="What was it for?" htmlFor="desc">
-        <input id="desc" className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="e.g. Takeaway on Friday" autoFocus />
+        <input id="desc" className={inputClass} value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} placeholder="e.g. Friday takeaway" autoFocus />
       </Field>
       <div className="grid grid-cols-[7rem_1fr] gap-3">
         <Field label="Currency" htmlFor="cur">

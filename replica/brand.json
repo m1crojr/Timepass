@@ -1,0 +1,6 @@
+{
+  "name": "Allsquare",
+  "avoid": ["Splitwise", "Split wise", "Splitwise Pro", "Splitwise Pay"],
+  "domains": ["splitwise.com", "secure.splitwise.com", "dev.splitwise.com"],
+  "colors": ["#5bc5a7", "#1cc29f", "#ff652f"]
+}

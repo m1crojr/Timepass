@@ -1,9 +1,11 @@
 // Transactional email through Resend's public HTTP API, with the user's own key and domain.
 // Without RESEND_API_KEY (dev, tests), emails are written to the server log instead of sent.
+import { BRAND } from "../brand";
+
 export type Email = { to: string; subject: string; text: string; html: string };
 
 const APP_URL = () => (process.env.APP_URL ?? "http://localhost:3000").replace(/\/$/, "");
-const APP_NAME = () => process.env.APP_NAME ?? "Split";
+const APP_NAME = () => process.env.APP_NAME ?? BRAND.name;
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
 export const sentInDev: Email[] = []; // tests read this
@@ -25,10 +27,10 @@ export async function sendEmail(e: Email): Promise<void> {
 }
 
 function layout(title: string, body: string, cta: { label: string; url: string }) {
-  return `<!doctype html><html><body style="font-family:Inter,system-ui,sans-serif;color:#15181d;max-width:480px;margin:0 auto;padding:24px">
+  return `<!doctype html><html><body style="font-family:Inter,system-ui,sans-serif;color:#16151d;max-width:480px;margin:0 auto;padding:24px">
 <h1 style="font-size:20px">${esc(title)}</h1><p style="font-size:16px;line-height:24px">${body}</p>
-<p><a href="${esc(cta.url)}" style="display:inline-block;background:#3a4a5e;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${esc(cta.label)}</a></p>
-<p style="font-size:12px;color:#5a6370">If the button doesn't work, paste this link into your browser:<br>${esc(cta.url)}</p></body></html>`;
+<p><a href="${esc(cta.url)}" style="display:inline-block;background:#4338ca;color:#fff;padding:12px 20px;border-radius:10px;text-decoration:none;font-weight:600">${esc(cta.label)}</a></p>
+<p style="font-size:12px;color:#5c5a6b">If the button doesn't work, paste this link into your browser:<br>${esc(cta.url)}</p></body></html>`;
 }
 
 export function loginEmail(to: string, token: string): Email {
