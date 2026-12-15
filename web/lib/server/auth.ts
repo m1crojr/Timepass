@@ -21,7 +21,7 @@ export async function rateLimit(key: string, max: number, windowSec: number) {
 
 export async function requestLoginLink(email: string, name: string | null, nextPath: string | null, ip: string) {
   const e = normaliseEmail(email);
-  await rateLimit(`login:ip:${ip}`, 20, 3600);
+  await rateLimit(`login:ip:${ip}`, Number(process.env.LOGIN_IP_LIMIT ?? 30), 3600);
   await rateLimit(`login:email:${hash(e)}`, 5, 900);
   const token = crypto.randomBytes(32).toString("base64url");
   const next = nextPath && /^\/(?!\/)[\w\-/?=&%.]*$/.test(nextPath) ? nextPath : null; // same-site paths only

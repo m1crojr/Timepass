@@ -5,6 +5,7 @@ import { EmptyState, Field, PageHeader, inputClass } from "@/components/ui";
 import { recordPaymentAction } from "@/lib/server/actions";
 import { CURRENCIES, centsToInput, formatCents } from "@/lib/money";
 import Link from "next/link";
+import { LocalDateInput } from "@/components/local-date";
 
 export const metadata = { title: "Settle up" };
 export default async function Settle({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
@@ -52,7 +53,7 @@ export default async function Settle({ searchParams }: { searchParams: Promise<R
           <Field label="Currency" htmlFor="currency"><select id="currency" name="currency" defaultValue={currency} className={inputClass}>{CURRENCIES.map((c) => <option key={c}>{c}</option>)}</select></Field>
           <Field label="Amount" htmlFor="amount"><input id="amount" name="amount" inputMode="decimal" defaultValue={amount} className={`${inputClass} tabular text-lg`} /></Field>
         </div>
-        <Field label="Date" htmlFor="date"><input id="date" name="date" type="date" defaultValue={new Date().toISOString().slice(0, 10)} className={inputClass} /></Field>
+        <Field label="Date" htmlFor="date"><LocalDateInput id="date" name="date" className={inputClass} /></Field>
         <Submit size="lg">Record payment</Submit>
       </ActionForm>
     </div>

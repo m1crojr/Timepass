@@ -1,5 +1,6 @@
 "use client";
-import { useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
+import { localToday } from "./local-date";
 import * as Tabs from "@radix-ui/react-tabs";
 import { Check } from "lucide-react";
 import { computeSplit, type SplitInput, type SplitMode } from "@/lib/split";
@@ -29,7 +30,8 @@ export function ExpenseForm({ me, contexts, users, initialContext, expense, back
   const [description, setDescription] = useState(expense?.description ?? "");
   const [amount, setAmount] = useState(expense ? centsToInput(expense.costCents) : "");
   const [currency, setCurrency] = useState(expense?.currency ?? me.defaultCurrency);
-  const [date, setDate] = useState(expense?.date ?? new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(expense?.date ?? "");
+  useEffect(() => { if (!expense) setDate((d) => d || localToday()); }, [expense]);
   const [category, setCategory] = useState(expense?.category ?? "general");
   const [notes, setNotes] = useState(expense?.notes ?? "");
 

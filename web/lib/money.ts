@@ -1,26 +1,29 @@
 // Money is always integer cents. Never floats in storage or maths.
 
-/** Parse user input ("12", "12.5", "12,50", "1,234.56", "1.234,56") into cents. Returns null if invalid. */
+/**
+ * Parse user input into cents. Returns null if invalid or ambiguous.
+ * Accepts "12", "12.5", "12,50", "1,234.56", "1.234,56", "1,234", "1.234.567".
+ * Refuses "12.345" (three decimals, or a thousands dot? ambiguous) rather than guessing 1000x wrong.
+ */
 export function parseCents(input: string): number | null {
-  let s = input.trim().replace(/[\s$€£¥₹]/g, "");
+  const s = input.trim().replace(/[\s$€£¥₹]/g, "");
   if (!s || /[^0-9.,]/.test(s)) return null;
-  const lastDot = s.lastIndexOf("."), lastComma = s.lastIndexOf(",");
-  const decPos = Math.max(lastDot, lastComma);
-  let intPart = s, fracPart = "";
-  if (decPos >= 0 && s.length - decPos - 1 <= 2 && s.length - decPos - 1 > 0) {
-    intPart = s.slice(0, decPos);
-    fracPart = s.slice(decPos + 1);
-  } else if (decPos >= 0 && s.length - decPos - 1 === 3) {
-    // "1,234" or "1.234": thousands separator, no decimals
-  } else if (decPos === s.length - 1) {
-    intPart = s.slice(0, -1);
-  } else if (decPos >= 0) {
-    return null; // 3+ decimals that aren't a thousands group
+  let intPart = s, frac = "";
+  const m = s.match(/^(.*?)([.,])(\d{0,2})$/);
+  // a trailing separator with 0-2 digits after it is the decimal mark
+  if (m && !(m[3].length === 0 && m[1] === "")) { intPart = m[1]; frac = m[3]; const dec = m[2];
+    if (intPart.includes(dec)) return null; // "1.2.34"
   }
-  intPart = intPart.replace(/[.,]/g, "");
-  if (!/^\d*$/.test(intPart) || !/^\d*$/.test(fracPart)) return null;
-  if (!intPart && !fracPart) return null;
-  const cents = Number(intPart || "0") * 100 + Number((fracPart + "00").slice(0, 2));
+  if (/[.,]/.test(intPart)) {
+    // remaining separators must be proper thousands grouping, one kind only
+    const g = intPart.match(/^\d{1,3}(([.,])\d{3})(\2\d{3})*$/);
+    if (!g || intPart.startsWith("0")) return null;
+    const groups = intPart.split(g[2]).length - 1;
+    if (g[2] === "." && groups === 1 && !frac && s === intPart) return null; // "12.345" alone: ambiguous
+    intPart = intPart.replace(/[.,]/g, "");
+  }
+  if (!/^\d*$/.test(intPart) || (!intPart && !frac)) return null;
+  const cents = Number(intPart || "0") * 100 + Number((frac + "00").slice(0, 2));
   return Number.isSafeInteger(cents) ? cents : null;
 }
 

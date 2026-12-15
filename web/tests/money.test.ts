@@ -4,8 +4,8 @@ import { computeSplit, allocate } from "../lib/split";
 import { netBalances, simplifyDebts, pairwiseDebts, balancesWith } from "../lib/balances";
 
 describe("parseCents", () => {
-  it.each([["12", 1200], ["12.5", 1250], ["12,50", 1250], ["1,234.56", 123456], ["1.234,56", 123456], ["1,234", 123400], ["0.01", 1], ["$ 7.00", 700], ["5.", 500]])("%s", (i, o) => expect(parseCents(i)).toBe(o));
-  it.each(["", "abc", "1.2.3a", "-5", "1.2345"])("rejects %s", (i) => expect(parseCents(i)).toBeNull());
+  it.each([["12", 1200], ["12.5", 1250], ["12,50", 1250], ["1,234.56", 123456], ["1.234,56", 123456], ["1,234", 123400], ["0.01", 1], ["$ 7.00", 700], ["5.", 500], ["1.234.567", 123456700], ["1,234,567.89", 123456789], [",5", 50]])("%s", (i, o) => expect(parseCents(i)).toBe(o));
+  it.each(["", "abc", "1.2.3a", "-5", "1.2345", "12.345", "0.999", "1,23,456", "01,234", ".", "1.2.34"])("rejects %s", (i) => expect(parseCents(i)).toBeNull());
 });
 
 describe("split", () => {

@@ -88,7 +88,7 @@ export function Row({ href, left, title, subtitle, right }: { href: string; left
 }
 
 export function MonthDivider({ label }: { label: string }) {
-  return <li role="presentation" className="sticky top-0 z-10 bg-bg/95 px-4 pt-4 pb-1 text-xs font-medium uppercase tracking-wide text-text-muted">{label}</li>;
+  return <li className="sticky top-0 z-10 bg-bg/95 px-4 pt-4 pb-1 text-xs font-medium uppercase tracking-wide text-text-muted"><h3>{label}</h3></li>;
 }
 
 // ---- EmptyState ----

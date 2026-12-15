@@ -32,7 +32,7 @@ async function createDb(): Promise<Db> {
     };
   }
   const { PGlite } = await import("@electric-sql/pglite");
-  const dir = url === "memory://" || process.env.NODE_ENV === "test" ? undefined : path.resolve(/*turbopackIgnore: true*/ process.cwd(), ".data/pglite");
+  const dir = url === "memory://" || process.env.NODE_ENV === "test" ? undefined : path.resolve(/*turbopackIgnore: true*/ process.cwd(), process.env.PGLITE_DIR ?? ".data/pglite");
   if (dir) fs.mkdirSync(dir, { recursive: true });
   const pg = dir ? new PGlite(dir) : new PGlite();
   // PGlite is single-connection: serialise transactions so they don't interleave.

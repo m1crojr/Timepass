@@ -122,7 +122,7 @@ export async function recordPaymentAction(_: ActionState, f: FormData): Promise<
   if (cents === null || cents <= 0) return { error: "Enter an amount above zero." };
   const gid = str(f, "groupId") || null;
   try {
-    await d.recordPayment(me.id, { from: uuid.parse(str(f, "from")), to: uuid.parse(str(f, "to")), amountCents: cents, currency: str(f, "currency"), groupId: gid ? uuid.parse(gid) : null, date: str(f, "date") || new Date().toISOString().slice(0, 10) });
+    await d.recordPayment(me.id, { from: uuid.parse(str(f, "from")), to: uuid.parse(str(f, "to")), amountCents: cents, currency: str(f, "currency"), groupId: gid ? uuid.parse(gid) : null, date: str(f, "date") });
   } catch (e) { return fail(e); }
   revalidatePath("/", "layout");
   const back = str(f, "back");
