@@ -33,7 +33,7 @@ Receipt photo attach,expenses,could,yes,no,
 Receipt scanning / itemization,expenses,could,yes,no,Pro; OCR
 Charts and spending totals,insights,could,yes,no,Pro
 Export to CSV,data,could,yes,no,
-Original branding and copy,brand,skip,yes,no,never cloned
-Existing user network/data,network,skip,yes,no,owned by original
-One-tap payment partner integrations,settle,skip,yes,no,partner deals
-Built-in money movement / card,settle,skip,yes,no,regulated
+Original branding and copy,brand,could,yes,skip,never cloned
+Existing user network/data,network,could,yes,skip,owned by original
+One-tap payment partner integrations,settle,could,yes,skip,partner deals
+Built-in money movement / card,settle,could,yes,skip,regulated
