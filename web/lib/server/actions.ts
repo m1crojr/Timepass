@@ -135,3 +135,11 @@ export async function updateAccountAction(_: ActionState, f: FormData): Promise<
   try { await d.updateUser(me.id, { name: str(f, "name"), defaultCurrency: str(f, "currency") }); } catch (e) { return fail(e); }
   revalidatePath("/", "layout"); return { ok: true };
 }
+
+export async function updatePayLinksAction(_: ActionState, f: FormData): Promise<ActionState> {
+  const me = await requireUser();
+  const raw: Record<string, string> = {};
+  for (const p of ["paypal", "venmo", "cashapp", "revolut", "monzo"]) raw[p] = str(f, p).slice(0, 200);
+  try { await d.updatePayLinks(me.id, raw); } catch (e) { return fail(e); }
+  revalidatePath("/", "layout"); return { ok: true };
+}

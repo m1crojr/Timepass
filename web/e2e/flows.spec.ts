@@ -273,3 +273,34 @@ test.describe("Time zones", () => {
     await expect(page.getByLabel("Date")).toHaveValue("2026-12-15");
   });
 });
+
+test.describe("Fixes from reviews", () => {
+  test("FIX-1 pay links appear for the person you owe; export downloads CSV", async ({ page, browser }) => {
+    // Owner adds a PayPal handle and an expense; the friend signs in and sees a PayPal button with the amount.
+    const friendEmail = uniq("friend");
+    await signIn(page, uniq("owner"), "Olga Owner");
+    await page.goto("/account");
+    await page.getByLabel("PayPal username").fill("@olga.test");
+    await page.getByRole("button", { name: "Save payment apps" }).click();
+    await expect(page.getByText("Saved.").last()).toBeVisible();
+    await axe(page);
+    const url = await createGroup(page, "Dinner club", [friendEmail]);
+    await addExpense(page, url, "=SUM(A1) dinner", "40");
+    const csv = await page.request.get(`/api/export?group=${url.split("/").pop()}`);
+    expect(csv.headers()["content-type"]).toContain("text/csv");
+    const body = await csv.text();
+    expect(body).toContain("'=SUM(A1) dinner"); // formula neutralised
+    expect(body).toContain("Olga Owner 40.00");
+    const other = await browser.newPage();
+    await signIn(other, friendEmail, "Fred");
+    await other.goto(url); await other.getByRole("link", { name: "Settle up" }).first().click();
+    const pay = other.getByRole("link", { name: /PayPal/ });
+    await expect(pay).toHaveAttribute("href", "https://paypal.me/olga.test/20.00USD");
+    expect((await other.request.get(`/api/export?group=${url.split("/").pop()}`)).status()).toBe(200);
+    await other.close();
+    const stranger = await browser.newPage();
+    await signIn(stranger, uniq("stranger"));
+    expect((await stranger.request.get(`/api/export?group=${url.split("/").pop()}`)).status()).toBe(404);
+    await stranger.close();
+  });
+});

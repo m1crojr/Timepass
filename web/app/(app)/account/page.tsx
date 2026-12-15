@@ -1,7 +1,8 @@
 import { requireUser } from "@/lib/server/session";
 import { ActionForm, Submit } from "@/components/action-form";
 import { Field, PageHeader, inputClass, buttonClass } from "@/components/ui";
-import { deleteAccountAction, signOutAction, updateAccountAction } from "@/lib/server/actions";
+import { deleteAccountAction, signOutAction, updateAccountAction, updatePayLinksAction } from "@/lib/server/actions";
+import { PROVIDERS, type Provider } from "@/lib/paylinks";
 import { CURRENCIES } from "@/lib/money";
 
 export const metadata = { title: "Account" };
@@ -17,6 +18,23 @@ export default async function Account() {
         </Field>
         <Submit>Save</Submit>
       </ActionForm>
+      <section aria-labelledby="pay" className="flex flex-col gap-3">
+        <h2 id="pay" className="text-lg">How people can pay you</h2>
+        <p className="text-sm text-text-muted">Add the apps you already use. When someone owes you, they'll see a button for each. We never touch the money and never ask for bank details.</p>
+        <ActionForm action={updatePayLinksAction} success="Saved." className="flex flex-col gap-3">
+          {(Object.keys(PROVIDERS) as Provider[]).map((p) => (
+            <Field key={p} label={`${PROVIDERS[p].label} username`} htmlFor={`pay-${p}`}>
+              <input id={`pay-${p}`} name={p} defaultValue={me.payLinks[p] ?? ""} autoComplete="off" spellCheck={false} className={inputClass} />
+            </Field>
+          ))}
+          <Submit variant="secondary">Save payment apps</Submit>
+        </ActionForm>
+      </section>
+      <section aria-labelledby="export" className="flex flex-col gap-2">
+        <h2 id="export" className="text-lg">Your data</h2>
+        <p className="text-sm text-text-muted">Download every expense you're part of as a spreadsheet file. Free, any time.</p>
+        <a href="/api/export" download className={buttonClass("secondary", "md", "self-start")}>Download all (CSV)</a>
+      </section>
       <div className="flex flex-wrap gap-2">
         <form action={signOutAction}><button className={buttonClass("secondary")}>Log out</button></form>
         <form action={signOutAction}><input type="hidden" name="everywhere" value="1" /><button className={buttonClass("ghost")}>Log out on every device</button></form>

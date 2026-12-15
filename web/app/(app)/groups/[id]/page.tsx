@@ -72,7 +72,7 @@ export default async function GroupPage({ params }: { params: Promise<{ id: stri
               </ul>
             </section>
           )}
-          <Link href={`/groups/${id}/deleted`} className="text-xs text-text-muted underline">Deleted expenses</Link>
+          <div className="flex gap-4"><Link href={`/groups/${id}/deleted`} className="text-xs text-text-muted underline">Deleted expenses</Link><a href={`/api/export?group=${id}`} download className="text-xs text-text-muted underline">Download CSV</a></div>
         </aside>
       </div>
     </>

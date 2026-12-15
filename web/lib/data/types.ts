@@ -1,7 +1,7 @@
 import type { SplitMode } from "../split";
 
 export type GroupType = "home" | "trip" | "couple" | "other";
-export type User = { id: string; email: string; name: string; defaultCurrency: string; isPlaceholder: boolean; createdAt: string };
+export type User = { id: string; email: string; name: string; defaultCurrency: string; isPlaceholder: boolean; payLinks: import("../paylinks").PayLinks; createdAt: string };
 export type Group = { id: string; name: string; type: GroupType; simplifyDebts: boolean; createdBy: string; memberIds: string[]; deletedAt: string | null; createdAt: string };
 export type ExpenseShare = { userId: string; paidCents: number; owedCents: number; splitInput: number | null };
 export type Expense = {

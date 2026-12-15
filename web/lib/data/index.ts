@@ -5,6 +5,7 @@ import { AppError, type Activity, type ActivityType, type Comment, type Expense,
 import { computeSplit, type SplitInput, type SplitMode } from "../split";
 import { netBalances, pairwiseDebts, simplifyDebts, balancesWith, type Transfer } from "../balances";
 import { sendEmail, inviteEmail } from "../server/email";
+import { PROVIDERS, cleanHandle } from "../paylinks";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const isId = (s: unknown): s is string => typeof s === "string" && UUID.test(s);
@@ -12,7 +13,7 @@ const iso = (v: unknown) => (v instanceof Date ? v.toISOString() : v == null ? n
 const day = (v: unknown) => (v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10));
 
 // ---------- row mappers ----------
-const toUser = (r: Row): User => ({ id: r.id, email: r.email, name: r.name, defaultCurrency: String(r.default_currency).trim(), isPlaceholder: r.is_placeholder, createdAt: iso(r.created_at)! });
+const toUser = (r: Row): User => ({ id: r.id, email: r.email, name: r.name, defaultCurrency: String(r.default_currency).trim(), isPlaceholder: r.is_placeholder, payLinks: r.pay_links ?? {}, createdAt: iso(r.created_at)! });
 const toGroup = (r: Row): Group => ({ id: r.id, name: r.name, type: r.type, simplifyDebts: r.simplify_debts, createdBy: r.created_by, memberIds: r.member_ids ?? [], deletedAt: iso(r.deleted_at), createdAt: iso(r.created_at)! });
 const toActivity = (r: Row): Activity => ({ id: r.id, actorId: r.actor_id, groupId: r.group_id, type: r.type, subjectId: r.subject_id, data: r.data, involves: r.involves, createdAt: iso(r.created_at)! });
 
@@ -40,6 +41,15 @@ export async function getUsers(ids: string[]): Promise<Record<string, User>> {
   const clean = [...new Set(ids.filter(isId))]; if (!clean.length) return {};
   const rows = await (await db()).query("select * from users where id = any($1::uuid[])", [clean]);
   return Object.fromEntries(rows.map((r) => [r.id, toUser(r)]));
+}
+export async function updatePayLinks(me: string, raw: Record<string, string>) {
+  const links: Record<string, string> = {};
+  for (const p of Object.keys(PROVIDERS)) {
+    const h = cleanHandle(raw[p] ?? "");
+    if (h === null) throw new AppError("invalid", `That ${PROVIDERS[p as keyof typeof PROVIDERS].label} name doesn't look right. Use just the username.`);
+    if (h) links[p] = h;
+  }
+  await (await db()).query("update users set pay_links = $2, updated_at = now() where id = $1", [me, JSON.stringify(links)]);
 }
 export async function updateUser(me: string, f: { name?: string; defaultCurrency?: string }) {
   const name = f.name?.trim();
@@ -75,7 +85,7 @@ export async function signIn(email: string, name?: string): Promise<User> {
 /** Account deletion: anonymise so other people's balances stay correct; remove personal data and sessions. */
 export async function deleteAccount(me: string) {
   return (await db()).transaction(async (d) => {
-    await d.query("update users set email = $2, name = 'Deleted user', is_placeholder = true, deleted_at = now(), updated_at = now() where id = $1", [me, `deleted-${me}@invalid`]);
+    await d.query("update users set email = $2, name = 'Deleted user', is_placeholder = true, pay_links = '{}', deleted_at = now(), updated_at = now() where id = $1", [me, `deleted-${me}@invalid`]);
     await d.query("delete from sessions where user_id = $1", [me]);
     await d.query("delete from friendships where user_low = $1 or user_high = $1", [me]);
   });
@@ -338,4 +348,8 @@ export async function getInvite(token: string): Promise<Invite | null> {
 export async function getGroupName(groupId: string) {
   const [r] = isId(groupId) ? await (await db()).query("select name from groups where id = $1 and deleted_at is null", [groupId]) : [];
   return (r?.name as string) ?? null;
+}
+/** Expenses outside groups that include me. */
+export async function listMyDirectExpenses(me: string): Promise<Expense[]> {
+  return loadExpenses(await db(), "e.deleted_at is null and e.group_id is null and exists (select 1 from expense_shares s where s.expense_id = e.id and s.user_id = $1)", [me]);
 }

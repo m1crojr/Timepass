@@ -4,6 +4,7 @@ import { ActionForm, Submit } from "@/components/action-form";
 import { EmptyState, Field, PageHeader, inputClass } from "@/components/ui";
 import { recordPaymentAction } from "@/lib/server/actions";
 import { CURRENCIES, centsToInput, formatCents } from "@/lib/money";
+import { payUrls } from "@/lib/paylinks";
 import Link from "next/link";
 import { LocalDateInput } from "@/components/local-date";
 
@@ -43,6 +44,20 @@ export default async function Settle({ searchParams }: { searchParams: Promise<R
           </ul>
         </section>
       ) : <p role="status" className="text-sm text-text-muted">You're settled up here. You can still record a payment.</p>}
+      {from === me.id && to && users[to] && (() => {
+        const links = payUrls(users[to].payLinks, Number(q.amount) || suggestions.find((s) => s.from === me.id && s.to === to)?.amountCents, currency);
+        return (
+          <section aria-labelledby="payvia" className="flex flex-col gap-2 rounded-lg border border-border p-4">
+            <h2 id="payvia" className="text-sm font-semibold">Pay {users[to].name.split(" ")[0]}</h2>
+            {links.length ? (
+              <>
+                <div className="flex flex-wrap gap-2">{links.map((l) => <a key={l.provider} href={l.url} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center rounded-md border border-border px-4 text-sm font-semibold hover:bg-surface">{l.label}<span className="sr-only"> (opens in a new tab)</span></a>)}</div>
+                <p className="text-xs text-text-muted">Opens their payment app. Come back and record the payment below when it's sent.</p>
+              </>
+            ) : <p className="text-xs text-text-muted">{users[to].name.split(" ")[0]} hasn't added a payment app. Pay them however you like, then record it below.</p>}
+          </section>
+        );
+      })()}
       <ActionForm action={recordPaymentAction} className="flex flex-col gap-4">
         <input type="hidden" name="groupId" value={groupId} /><input type="hidden" name="back" value={back} />
         <div className="grid grid-cols-2 gap-3">
